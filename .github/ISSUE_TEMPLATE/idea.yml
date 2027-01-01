@@ -1,0 +1,15 @@
+name: An idea
+description: Something Ice could do, or do better.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What do you want to find out or do?
+      description: The question you have about your Mac, rather than the button you’d like.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: How do you do it now?

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>How Ice works, what it can’t do, and how it compares</title>
+  <meta name="description" content="How Ice watches the network of a Mac, how blocking and reading work, what it keeps, and how it compares with Little Snitch, LuLu, Proxyman and Wireshark.">
+  <link rel="canonical" href="https://ice.mihaicristian.dev/details">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#F7F8F9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171A" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/media/icon-64.png" type="image/png">
+  <link rel="apple-touch-icon" href="/media/touch-icon.png">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Ice">
+  <meta property="og:title" content="How Ice works, and what it can’t do">
+  <meta property="og:description" content="What runs where, what happens to a connection, how blocking and reading work, and what is kept.">
+  <meta property="og:url" content="https://ice.mihaicristian.dev/details">
+  <meta property="og:image" content="https://ice.mihaicristian.dev/media/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A connection drawn as a line with stops: started, looked up, connected, secured, talked.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="details">
+  <header class="top">
+    <a class="home" href="/">
+      <img src="/media/icon.webp" width="32" height="32" alt="">
+      <span class="name">Ice</span>
+    </a>
+    <div class="buttons">
+      <a class="button" href="https://download.ice.mihaicristian.dev/Ice.dmg">Download <span class="version">v0.1.6</span></a>
+      <a class="button quiet" href="https://github.com/mihaicristianfarcas/ice">GitHub</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="visit" aria-labelledby="how">
+      <h1 id="how">How Ice works, and what it can’t do</h1>
+      <p class="lead">For Ice 0.1.6, on macOS 27.</p>
+    </section>
+
+    <section class="pair" aria-labelledby="parts">
+      <div class="words">
+        <h2 id="parts">Two parts on your Mac</h2>
+        <p>One sees the connections, the other one shows them.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>Extension</dt><dd>A network content filter, which is what macOS has for this. macOS runs it in the background, also before anybody logs in.</dd></div>
+        <div><dt>App</dt><dd>Shows the connections, keeps the record, and sits in the menu bar. When you quit it, the extension goes on, and hands over later what it saw.</dd></div>
+        <div><dt>Between them</dt><dd>macOS checks the signature on both ends, so no other program can pass for Ice.</dd></div>
+        <div><dt>Permission</dt><dd>macOS asks you twice when you set Ice up. The switch stays in System Settings, under Login Items &amp; Extensions.</dd></div>
+        <div><dt>Without it</dt><dd>Ice only sees the open connections of your own programs, and how much each program moves.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="stops">
+      <div class="words">
+        <h2 id="stops">What it learns at each stop</h2>
+        <p>None of it is looked up online.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>Started</dt><dd>macOS says which program opened the connection. Ice adds what started that program, and who signed it.</dd></div>
+        <div><dt>Looked up</dt><dd>Ice reads the answers to name lookups as they pass, and remembers which name led to which address.</dd></div>
+        <div><dt>Connected</dt><dd>A list inside the app says who runs an address. It has 584,893 ranges.</dd></div>
+        <div><dt>Secured</dt><dd>An encrypted connection begins with a greeting that names the site. Ice reads that greeting, or the start of the first request if nothing is encrypted.</dd></div>
+        <div><dt>Talked</dt><dd>Everything after that passes without Ice looking. macOS reports how much it was.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="odd">
+      <div class="words">
+        <h2 id="odd">What it points out</h2>
+        <p>These are hints, not proof. Each one says what it usually means.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>The program</dt><dd>It isn’t signed, runs from an odd place, is only minutes old, or was changed while it ran.</dd></div>
+        <div><dt>The place</dt><dd>It’s a known tracker, also behind another name, or its name looks random.</dd></div>
+        <div><dt>The pattern</dt><dd>It calls on a fixed schedule, sends far more than it gets, or may hide data in lookups. macOS calling Apple on a schedule doesn’t count.</dd></div>
+        <div><dt>The content</dt><dd>It isn’t encrypted, or it holds something that looks like a password or a key, where Ice can read it.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="block">
+      <div class="words">
+        <h2 id="block">How it blocks</h2>
+        <p>Not at all until you ask it to. Until then, no connection is blocked or held back.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>Rules</dt><dd>For an app, a site, an address or a range of them, a port, and either direction. An app that you allow also has to carry its developer’s signature. A rule can end by itself.</dd></div>
+        <div><dt>Modes</dt><dd>Ice can only watch, follow your rules, ask about new connections, or let nothing out to the internet that you didn’t allow.</dd></div>
+        <div><dt>Asking</dt><dd>No answer means yes after 8 seconds, so nothing waits forever.</dd></div>
+        <div><dt>Sites</dt><dd>With rules on, the first bytes of a connection wait until they name the site, a quarter of a second at most. A blocked site never gets a complete greeting.</dd></div>
+        <div><dt>Lists</dt><dd>Short ones of trackers, ads, app telemetry and harmful sites come with Ice. You can add longer ones from a file, or have Ice download one.</dd></div>
+        <div><dt>Wi-Fi</dt><dd>Ice can be stricter on Wi-Fi that you don’t trust, and go back when you leave. It knows a network by its router, so another one with the same name isn’t trusted.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="read">
+      <div class="words">
+        <h2 id="read">How it reads what’s inside</h2>
+        <p>Only for the apps and sites you choose. The part that does this is off until then.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>Certificate</dt><dd>Ice makes its own on your Mac, and keeps its key where your other apps can’t read it. macOS asks you to trust it, and it counts for websites only.</dd></div>
+        <div><dt>In between</dt><dd>The app’s encryption ends at Ice, and Ice encrypts again on the way to the site.</dd></div>
+        <div><dt>The site</dt><dd>macOS checks its certificate as always. If that’s wrong, nothing is sent.</dd></div>
+        <div><dt>Reads</dt><dd>HTTP/1.1, HTTP/2, WebSocket and gRPC, on the usual ports for websites and on others that you add. It keeps up to 256 KB of each request and answer.</dd></div>
+        <div><dt>Never reads</dt><dd>Apple’s services, and a short list of others in Settings. Add your bank there.</dd></div>
+        <div><dt>Turning it off</dt><dd>Use the switch in Ice. System Settings can stop reading too, but only until Ice is opened again.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="tools">
+      <div class="words">
+        <h2 id="tools">For a closer look</h2>
+      </div>
+      <dl class="proof">
+        <div><dt>Packets</dt><dd>Record one connection or a whole network. Filter them, follow a conversation, and open or save .pcap files.</dd></div>
+        <div><dt>Terminal</dt><dd>ice-cli answers questions about the record, as text or JSON.</dd></div>
+        <div><dt>AI agents</dt><dd>The same tool speaks MCP. It opens the record for reading only, and leaves out what was said on a connection unless you allow it.</dd></div>
+        <div><dt>Metrics</dt><dd>For Prometheus, only on this Mac, and off until you turn them on.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="keeps">
+      <div class="words">
+        <h2 id="keeps">What it keeps and sends</h2>
+      </div>
+      <dl class="proof">
+        <div><dt>Keeps</dt><dd>25,000 connections or 2 GB, whichever comes first, and totals for 90 days. They’re in a database in your own Library folder that other users can’t read.</dd></div>
+        <div><dt>Sends</dt><dd>Nothing about your traffic. Ice goes online for itself only to look for a new version once a day, which you can turn off, and to download a block list or an update when you ask.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="limits">
+      <div class="words">
+        <h2 id="limits">What it can’t do</h2>
+      </div>
+      <dl class="proof">
+        <div><dt>HTTP/3</dt><dd>Ice sees where it goes and how much it is, but can’t read what’s inside. It can have the apps you chose use HTTP/2 instead, which it reads.</dd></div>
+        <div><dt>Picky apps</dt><dd>Some apps accept only a certificate they already know. They stop working while Ice reads them.</dd></div>
+        <div><dt>Hidden names</dt><dd>With Encrypted Client Hello, a site shows another name in its greeting. Ice then shows that one.</dd></div>
+        <div><dt>Failures</dt><dd>macOS doesn’t say whether a connection came about. When nothing moved, Ice says that the app tried.</dd></div>
+        <div><dt>Totals</dt><dd>macOS doesn’t count some very short connections. Ice says so, and its totals are too low by that much.</dd></div>
+        <div><dt>Blocked sites</dt><dd>When a site is blocked, its name isn’t looked up either. Some apps wait a while before they give up.</dd></div>
+        <div><dt>Crashes</dt><dd>If the app crashes, your network goes on. If the extension does, macOS closes the open connections and starts it again, which takes about 6 seconds. Until then some apps can’t connect, and others aren’t watched or blocked.</dd></div>
+        <div><dt>Updates</dt><dd>When a new version is installed, macOS closes the connections that are open at that moment. For about a third of a second, nothing is blocked.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="compare">
+      <div class="words">
+        <h2 id="compare">How it compares</h2>
+        <p>With four well-known apps, as their makers described them in January 2027. All four also run on versions of macOS that Ice doesn’t.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>Little Snitch</dt><dd>A firewall with a monitor that goes back up to a year. It has a world map, and can encrypt name lookups. Ice has neither, but can read what’s inside a connection, and answers your AI agent.</dd></div>
+        <div><dt>LuLu</dt><dd>An open-source firewall for outgoing connections. In Chrome it can block addresses, but not names. Ice is open source too. It can block names there, and also sees incoming connections.</dd></div>
+        <div><dt>Proxyman</dt><dd>Reads web requests, also those of a phone, and can change them or send them again. Ice only reads, and only on your Mac, but shows connections of every other kind too.</dd></div>
+        <div><dt>Wireshark</dt><dd>Takes packets apart, for hundreds of protocols. Ice knows far fewer, and begins with the app and what it did. It saves .pcap files that Wireshark can open.</dd></div>
+      </dl>
+    </section>
+
+    <section class="pair" aria-labelledby="remove">
+      <div class="words">
+        <h2 id="remove">How to remove it</h2>
+        <p>Don’t just drag it to the Trash. macOS can keep the extension on when only the app is deleted.</p>
+      </div>
+      <dl class="proof">
+        <div><dt>In Ice</dt><dd>Open Settings, General, and choose Remove at the bottom. The extension, the certificate and <span class="whole">ice-cli</span> go. The app and its record land in the Trash.</dd></div>
+        <div><dt>Without Ice</dt><dd>If it’s in the Trash already, open System Settings, General, Login Items &amp; Extensions, Network Extensions. Choose Delete Extension in the menu beside Ice.</dd></div>
+        <div><dt>Leftovers</dt><dd>After that, the folder Ice in Library, Application Support, a second one in /var/root that only an administrator can open, and the certificate “Ice Local Inspection CA” in Keychain Access. If you installed <span class="whole">ice-cli</span>, it’s in /usr/local/bin.</dd></div>
+      </dl>
+    </section>
+  </main>
+
+  <footer>
+    <span>Made by <a href="https://mihaicristian.dev">Mihai-Cristian Farcaș</a></span>
+    <a href="/">Start page</a>
+  </footer>
+</body>
+</html>

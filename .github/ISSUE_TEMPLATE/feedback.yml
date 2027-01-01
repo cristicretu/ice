@@ -1,0 +1,44 @@
+# Feedback in Ice and on the website opens this form by its file name, and Ice fills in `version` and `macos`.
+# A published Ice keeps asking for these names, so they stay. FeedbackLinksTests looks.
+name: Something is broken or unclear
+description: Ice does something wrong, shows something that isn’t so, or leaves you puzzled.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This is public.** Please take out names of sites, addresses, your Wi-Fi’s name and hardware addresses, also in pictures.
+  - type: textarea
+    id: what
+    attributes:
+      label: What is broken or unclear?
+      description: What you did, what you saw, and what you expected.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Ice
+      description: In Settings, General.
+      placeholder: 0.1.6
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: Version of macOS
+      placeholder: 27.2
+    validations:
+      required: true
+  - type: dropdown
+    id: network
+    attributes:
+      label: Did it get in the way of your network?
+      options:
+        - "No"
+        - An app or a site couldn’t connect
+        - Nothing could connect
+  - type: input
+    id: others
+    attributes:
+      label: Other network apps
+      description: A VPN, a firewall or a filter that runs beside Ice.

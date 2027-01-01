@@ -1,0 +1,315 @@
+/* The website of Ice, in the app's own colours, sizes and spaces (Ice/Design/Theme.swift).
+   Every shared value is set here, and named for its job. */
+
+:root {
+  color-scheme: light dark;
+
+  --page: #F7F8F9;
+  --surface: #EAEDEF; /* boxes of code */
+  --raised: #DDE2E6; /* the edge of a window */
+  --text: #15181C;
+  --muted: #5D646D;
+  --faint: #B4BBC2; /* lines and marks, never words */
+  --accent: #0966AF; /* chosen */
+  --attention: #945400;
+  --danger: #BD2923;
+
+  /* Type: the app's three sizes a step larger, because a page is read from further away, and one for the headline. */
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --type-display: 500 clamp(1.875rem, 1.2rem + 2.6vw, 2.75rem)/1.18 var(--font);
+  --type-title: 500 1.375rem/1.4 var(--font);
+  --type-body: 400 1rem/1.5 var(--font);
+  --type-name: 500 1rem/1.5 var(--font);
+  --type-small: 400 0.8125rem/1.4 var(--font);
+  --type-code: 400 0.8125rem/1.6 var(--font-code);
+
+  --tight: 4px; /* a name and its detail */
+  --near: 12px; /* what belongs together */
+  --apart: 20px; /* groups */
+  --section: 40px; /* parts of one section */
+  --chapter: clamp(96px, 15vh, 152px); /* between sections, only on the start page */
+  --side: max(var(--apart), env(safe-area-inset-left), env(safe-area-inset-right));
+
+  --column: 1008px; /* as wide as the app's list */
+  --measure: 520px; /* running text */
+  --label: 132px; /* the left side of a list of facts */
+  --target: 44px; /* what a finger gets */
+  --row: 52px;
+  --graph: 44px; /* the bars of a row */
+  --rail: 28px; /* where the line with the stops lies in its track */
+
+  --corner: 8px;
+  --float: 0 8px 24px rgb(0 0 0 / 12%);
+
+  --press: 0.97;
+  --fast: 150ms;
+  --enter: 240ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #14171A;
+    --surface: #21262B;
+    --raised: #2E343A;
+    --text: #EEF1F4;
+    --muted: #9AA3AC;
+    --faint: #4C545C;
+    --accent: #5BB8FF;
+    --attention: #F0A63C;
+    --danger: #FF7A72;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root { --muted: #3F464D; --faint: #7A828A; }
+  /* Otherwise only a shade tells them from the words around them. */
+  p a, footer a { text-decoration: underline; text-underline-offset: var(--tight); }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root { --muted: #C6CDD4; --faint: #868E96; }
+}
+
+*, ::before, ::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--page);
+  color: var(--text);
+  font: var(--type-body);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-gutter: stable;
+}
+
+body { padding: 0 var(--side); -webkit-font-smoothing: antialiased; }
+main, .top, footer { max-width: var(--column); margin-inline: auto; }
+main { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: var(--chapter); }
+
+h1 { font: var(--type-display); letter-spacing: -0.02em; text-wrap: balance; max-width: 17em; }
+h2 { font: var(--type-title); letter-spacing: -0.01em; text-wrap: balance; }
+p, li, dd { text-wrap: pretty; }
+b { font-weight: 500; }
+small { font: var(--type-small); }
+a { color: inherit; text-decoration: none; transition: color var(--fast); }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: var(--tight); }
+[hidden] { display: none !important; }
+
+.name { font: var(--type-name); }
+.lead, .words p, footer { color: var(--muted); }
+.danger { color: var(--danger); }
+.attention { color: var(--attention); }
+
+@media (hover: hover) {
+  p a:hover, footer a:hover { color: var(--accent); }
+  .text:hover { color: var(--text); }
+  .button:hover { background: color-mix(in srgb, var(--text) 85%, var(--page)); }
+  .button.quiet:hover { background: var(--raised); }
+}
+
+/* The app's own buttons, with a larger target. Like there, they give way under a press. */
+.button {
+  display: inline-flex; align-items: center; min-height: var(--target); padding: 0 var(--apart); border-radius: var(--corner);
+  background: var(--text); color: var(--page); font: var(--type-name); transition: background-color var(--fast), scale var(--fast);
+}
+.button.quiet { background: var(--surface); color: var(--text); }
+.version { margin-left: var(--tight); color: color-mix(in srgb, var(--page) 75%, var(--text)); font: var(--type-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* It takes the room of its words, and its target reaches past them. */
+.text {
+  min-height: var(--target); min-width: var(--target); margin-block: calc((1lh - var(--target)) / 2); text-align: inherit;
+  color: var(--muted); font: var(--type-small); font-weight: 500; transition: color var(--fast), scale var(--fast);
+}
+:is(.button, .text):active { scale: var(--press); }
+
+/* Top and end */
+
+.top { display: flex; align-items: center; gap: var(--near); padding-top: var(--section); }
+.top .buttons { margin-left: auto; }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: var(--near); }
+.buttons > * { white-space: nowrap; }
+.home { display: flex; align-items: center; gap: var(--near); min-height: var(--target); }
+footer {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--tight) var(--apart);
+  margin-top: var(--chapter); padding: 0 0 max(var(--section), env(safe-area-inset-bottom)); font: var(--type-small);
+}
+/* Room for a finger, which takes none from the line. The margin gives it back where the link is an item of its own. */
+footer a { color: var(--text); padding-block: var(--near); margin-block: calc(-1 * var(--near)); }
+
+/* Only for screen readers. */
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* A name with a hyphen isn't cut there. */
+.whole { white-space: nowrap; }
+
+/* Your connection */
+
+.visit { position: relative; padding-top: calc(2 * var(--section)); }
+.lead { margin-top: var(--apart); max-width: var(--measure); }
+.lead a { color: var(--text); }
+
+.line { margin-top: var(--section); }
+.ends { display: flex; justify-content: space-between; gap: var(--apart); }
+.ends .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* As in the app, the stops share the line evenly, and talking gets the room its bars need. */
+.track { --edge: 58%; position: relative; height: 108px; margin-top: var(--tight); }
+.track::before { content: ""; position: absolute; inset: calc(var(--rail) - 1px) 0 auto; height: 2px; background: var(--faint); }
+.talk { position: absolute; left: calc(var(--edge) + var(--apart)); top: calc(var(--rail) - 32px); width: calc(100% - var(--edge) - 2 * var(--apart)); height: 64px; pointer-events: none; }
+
+.stop {
+  position: absolute; left: var(--at); top: 0; height: 100%; width: calc(var(--edge) / 3); transform: translateX(-50%);
+  padding-top: calc(2 * var(--rail)); display: flex; flex-direction: column; align-items: center; white-space: nowrap;
+}
+.stop b { font: var(--type-name); color: var(--muted); transition: color var(--fast); }
+.stop small { color: var(--muted); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.stop i {
+  position: absolute; left: 50%; top: var(--rail); width: 8px; height: 8px; margin: -4px; border-radius: 50%; background: var(--text);
+  /* A gap keeps the mark separate from the line without a border. */
+  box-shadow: 0 0 0 3px var(--page); transition: background-color var(--fast), scale var(--enter) var(--ease);
+}
+.stop[data-stop="started"] { --at: 0%; align-items: flex-start; transform: none; width: calc(var(--edge) / 6); }
+.stop[data-stop="lookedUp"] { --at: calc(var(--edge) / 3); }
+.stop[data-stop="connected"] { --at: calc(var(--edge) / 3 * 2); }
+.stop[data-stop="secured"] { --at: var(--edge); }
+.stop[data-stop="talked"] { --at: calc((100% + var(--edge)) / 2); width: calc((100% - var(--edge)) / 2); }
+.stop[data-stop="now"] { --at: auto; right: 0; align-items: flex-end; transform: none; width: 64px; }
+.stop[data-stop="started"] i { left: 4px; }
+.stop[data-stop="now"] i { left: auto; right: 0; margin-right: 0; }
+.stop[aria-pressed="true"] b { color: var(--text); }
+.stop[aria-pressed="true"] i { background: var(--accent); scale: 1.5; }
+.stop:focus-visible { outline-offset: 0; }
+@media (hover: hover) { .stop:hover b { color: var(--text); } }
+
+.story { display: grid; margin-top: var(--near); }
+.story > * { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.story > .shown { visibility: visible; opacity: 1; transition: opacity var(--enter) var(--ease); }
+/* The amount goes up while somebody reads. Each half has its own line, and words that stand stay where they are. */
+.sentence { font: var(--type-title); letter-spacing: -0.01em; color: var(--muted); text-wrap: wrap; font-variant-numeric: tabular-nums; }
+.sentence span { display: block; }
+.sentence a, .sentence b { color: var(--text); }
+@media (hover: hover) { .sentence a:hover { color: var(--accent); } }
+
+/* Beside the facts there is always a line free. On a phone it goes into the space between the sections. */
+.visit > .text { position: absolute; bottom: 0; visibility: hidden; }
+.visit > .text.shown { visibility: visible; }
+
+/* Names on the left, values on the right */
+
+dl { display: grid; align-content: start; gap: var(--near); }
+dl > div { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); gap: var(--apart); }
+dl:empty { display: none; }
+/* The tallest of the panels keeps its three rows from the start, so nothing below moves when they come. */
+.panel[data-panel="talked"] dl { display: grid; min-height: calc(3 * 1.5rem + 2 * var(--near)); }
+dt { color: var(--muted); }
+dd { overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+
+/* A row of the list */
+
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--apart); align-items: center; min-height: var(--row); }
+.row small { display: block; }
+.row .host { text-align: right; }
+.trail { width: 100%; height: var(--graph); display: block; }
+/* Outside a list, a row takes the room of its words, and its bars reach past them. */
+.proof .row { min-height: 0; }
+.proof .trail { margin-block: calc((1.5rem - var(--graph)) / 2); }
+
+.carried {
+  position: fixed; z-index: 1; inset: 0 0 auto; background: var(--page); min-height: calc(var(--row) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(var(--side), calc((100vw - var(--column)) / 2)) 0;
+  opacity: 0; translate: 0 -8px; visibility: hidden; transition: opacity var(--fast), translate var(--fast), visibility 0s var(--fast);
+}
+/* What scrolls under it fades out, as everything that scrolls does in the app. */
+.carried::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--apart); background: linear-gradient(var(--page), transparent); pointer-events: none; }
+.carried.shown { opacity: 1; translate: none; visibility: visible; transition: opacity var(--enter) var(--ease), translate var(--enter) var(--ease); }
+
+/* Sections */
+
+/* Words on the left, what they are about on the right. Both begin on one line. */
+.pair { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); align-items: first baseline; gap: var(--section) calc(2 * var(--section)); }
+.words p { margin-top: var(--near); max-width: var(--measure); }
+/* The title of a stop can be long, so it has a row of its own. Otherwise its length would move the page below.
+   Everything lies at the top: a baseline would move once the facts are there, and the rows of a short one would drift apart. */
+.panel { align-items: start; align-content: start; row-gap: var(--near); }
+.panel h2 { grid-column: 1 / -1; }
+.panel p { grid-area: 2 / 1; color: var(--muted); }
+.panel dl { grid-area: 2 / 2; }
+div.proof > * + * { margin-top: var(--apart); }
+div.proof > .name + pre { margin-top: var(--near); }
+/* A page to look things up in, so its parts lie closer together. */
+.details main { row-gap: calc(2 * var(--section)); }
+
+/* The place kept for the stops already is a part of the gap. */
+.wide { margin-top: calc(var(--section) + var(--apart) - var(--chapter)); }
+.wide .top-line { display: flex; justify-content: space-between; align-items: last baseline; gap: var(--apart); }
+.wide .text { text-align: right; }
+figure { margin-top: var(--section); }
+/* The corner follows the width of the picture. It is a little rounder than the window's own, whose edge is in the picture. */
+.window { position: relative; aspect-ratio: 2000 / 1120; border-radius: 2.8% / 5%; overflow: hidden; box-shadow: 0 0 0 1px var(--raised), var(--float); }
+.window img, .window video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.window video { opacity: 0; }
+.window video.ready { opacity: 1; }
+
+.reasons { list-style: none; display: grid; gap: var(--apart); }
+.reasons li { position: relative; padding-left: var(--apart); color: var(--faint); }
+.reasons li::before { content: ""; position: absolute; left: 0; top: 0.5em; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.reasons li.danger { color: var(--danger); }
+.reasons li.attention { color: var(--attention); }
+.reasons b { display: block; color: var(--text); }
+.reasons span { display: block; color: var(--muted); max-width: var(--measure); }
+
+pre { padding: var(--near); overflow-x: auto; background: var(--surface); border-radius: var(--corner); font: var(--type-code); }
+code { font: inherit; }
+
+/* The stops arrive once, from left to right, the way the connection did. */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .opening .stop { animation: arrive var(--enter) var(--ease) calc(var(--order) * 60ms) backwards; }
+  .opening .stop[data-stop="started"] { --order: 0; }
+  .opening .stop[data-stop="lookedUp"] { --order: 1; }
+  .opening .stop[data-stop="connected"] { --order: 2; }
+  .opening .stop[data-stop="secured"] { --order: 3; }
+  .opening .stop[data-stop="talked"] { --order: 4; }
+  .opening .stop[data-stop="now"] { --order: 5; }
+  @keyframes arrive { from { opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .carried { translate: none; }
+  :is(.button, .text):active { scale: none; opacity: 0.85; }
+}
+
+@media (max-width: 760px) {
+  .pair, .panel { grid-template-columns: minmax(0, 1fr); gap: var(--apart); }
+  .panel :is(h2, dl, p) { grid-area: auto; }
+  .visit > .text { bottom: auto; top: calc(100% + var(--near)); }
+  .wide { margin-top: calc(2 * var(--section) - var(--chapter)); }
+  /* The window stays large enough to be read, and is moved with a finger. */
+  .pan {
+    margin-inline: calc(-1 * var(--side)); padding: 1px var(--side) var(--apart); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    mask: linear-gradient(to left, transparent, #000 var(--section));
+  }
+  .window { width: 640px; }
+  /* Small names, set a little closer to where there is room. */
+  .track { --edge: 67%; }
+  .stop[data-stop="lookedUp"] { --at: 26%; }
+  .stop[data-stop="connected"] { --at: 47%; }
+  .stop b { font: var(--type-small); font-weight: 500; }
+  /* Side by side, so no stop takes its neighbour's touch. */
+  .stop[data-stop]:not([data-stop="started"], [data-stop="now"]) { width: 16%; }
+  .stop[data-stop="started"] { width: 14%; }
+  .stop[data-stop="now"] { width: 9%; }
+  .stop[data-stop="talked"] small, .stop[data-stop="started"] small { display: none; }
+  .talk { left: calc(var(--edge) + var(--near)); width: calc(100% - var(--edge) - 2 * var(--near)); }
+  dl { --label: 104px; }
+  .row { gap: var(--near); }
+  /* The version is in the button further down. */
+  .top .version { display: none; }
+}
+/* Six names don't fit here. The chosen one is told below the line anyway. */
+@media (max-width: 359px) {
+  .top .quiet { display: none; }
+  /* See-through and not hidden, or the stops would have no name for a screen reader. */
+  .stop b, .stop small { opacity: 0; }
+  .stop[data-stop="started"] :is(b, small), .stop[data-stop="now"] :is(b, small) { opacity: 1; }
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security problem
+    url: https://github.com/mihaicristianfarcas/ice/security/advisories/new
+    about: A way around a rule, or into what Ice keeps. This stays private.
+  - name: How to use Ice, and how to remove it
+    url: https://github.com/mihaicristianfarcas/ice/blob/main/docs/GUIDE.md
+    about: The guide.

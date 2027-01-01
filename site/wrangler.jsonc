@@ -1,0 +1,17 @@
+// The website, ice.mihaicristian.dev: a Cloudflare Worker that only serves public/ as static files, no code.
+// `npx wrangler deploy` here puts it online. The custom domain makes wrangler create the hostname's DNS record and
+// certificate.
+{
+  "name": "ice-site",
+  "account_id": "21d492e0358184462c359237f9794931",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "ice.mihaicristian.dev", "custom_domain": true }],
+  // Only the custom domain: no *.workers.dev address and no preview URLs, so the site is never served, or indexed,
+  // under a second name.
+  "workers_dev": false,
+  "preview_urls": false
+}

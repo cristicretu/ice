@@ -1,0 +1,12 @@
+.DS_Store
+.build/
+.swiftpm/
+Ice.xcodeproj/
+DerivedData/
+build/
+*.xcuserstate
+*.xcuserdatad
+*.profraw
+*.profdata
+TestData/
+.wrangler/

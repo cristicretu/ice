@@ -1,0 +1,153 @@
+name: Ice
+options:
+  bundleIdPrefix: com.mihaicristian
+  deploymentTarget:
+    macOS: "27.0"
+  xcodeVersion: "27.3"
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+packages:
+  IceKit:
+    path: IceKit
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    DEVELOPMENT_TEAM: 5DSNCS98LH
+    CODE_SIGN_STYLE: Automatic
+    MACOSX_DEPLOYMENT_TARGET: "27.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    MARKETING_VERSION: "0.1.6"
+    # The only place with the build number. Raise it before every install: macOS replaces the extension only by a higher
+    # one, and the app looks for the extension under a name that ends in it.
+    CURRENT_PROJECT_VERSION: "45"
+  configs:
+    Release:
+      # Without this, Xcode signs even Release with get-task-allow: any program of the user could then attach to Ice,
+      # and give orders to the extension in its name.
+      CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+
+targets:
+  Ice:
+    type: application
+    platform: macOS
+    sources:
+      - path: Ice
+        excludes:
+          - "**/*.entitlements"
+          - "**/Info.plist"
+      # The GPL asks that whoever gets Ice gets its terms, too.
+      - path: LICENSE
+        buildPhase: resources
+      - path: THIRD_PARTY.md
+        buildPhase: resources
+      # Settings shows it.
+      - path: CHANGELOG.md
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mihaicristian.ice
+        PRODUCT_NAME: Ice
+        INFOPLIST_FILE: Ice/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Ice/Ice.entitlements
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - package: IceKit
+      - target: IceNetworkExtension
+        embed: true
+    entitlements:
+      path: Ice/Ice.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        # For the name of a Wi-Fi network. Without it macOS never shows the question.
+        com.apple.security.personal-information.location: true
+        com.apple.developer.system-extension.install: true
+        com.apple.developer.networking.networkextension:
+          - content-filter-provider
+          - app-proxy-provider
+        com.apple.security.application-groups:
+          - 5DSNCS98LH.com.mihaicristian.ice
+
+  # A copy that runs next to the installed app: its own name, data folder and made-up traffic, and no extension.
+  Ice Dev:
+    type: application
+    platform: macOS
+    sources:
+      - path: Ice
+        excludes:
+          - "**/*.entitlements"
+          - "**/Info.plist"
+      - path: CHANGELOG.md
+        buildPhase: resources
+    info:
+      path: Ice/Dev/Info.plist
+      properties:
+        CFBundleDisplayName: Ice Dev
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: $(MACOSX_DEPLOYMENT_TARGET)
+        IceDevCopy: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mihaicristian.ice.dev
+        PRODUCT_NAME: Ice Dev
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY: "-"
+        DEVELOPMENT_TEAM: ""
+        ENABLE_HARDENED_RUNTIME: NO
+        SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) ICE_DEV"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks"
+    dependencies:
+      - package: IceKit
+
+  IceNetworkExtension:
+    type: system-extension
+    platform: macOS
+    sources:
+      - path: IceNetworkExtension
+        excludes:
+          - "**/*.entitlements"
+          - "**/Info.plist"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.mihaicristian.ice.network-extension
+        PRODUCT_NAME: com.mihaicristian.ice.network-extension
+        INFOPLIST_FILE: IceNetworkExtension/Info.plist
+        CODE_SIGN_ENTITLEMENTS: IceNetworkExtension/IceNetworkExtension.entitlements
+        WRAPPER_EXTENSION: systemextension
+        SKIP_INSTALL: YES
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"
+    dependencies:
+      - package: IceKit
+    entitlements:
+      path: IceNetworkExtension/IceNetworkExtension.entitlements
+      properties:
+        com.apple.security.app-sandbox: false
+        com.apple.developer.networking.networkextension:
+          - content-filter-provider
+          - app-proxy-provider
+        com.apple.security.application-groups:
+          - 5DSNCS98LH.com.mihaicristian.ice
+
+schemes:
+  Ice Dev:
+    build:
+      targets:
+        Ice Dev: all
+    run:
+      config: Debug
+  Ice:
+    build:
+      targets:
+        Ice: all
+        IceNetworkExtension: all
+    run:
+      config: Debug
+    archive:
+      config: Release
